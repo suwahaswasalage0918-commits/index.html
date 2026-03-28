@@ -3,67 +3,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interactive Quiz</title>
+    <title>Weather Dashboard</title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 20px; }
-        .question { margin: 20px 0; }
-        .button { margin: 5px; padding: 10px 15px; border: none; background-color: #007BFF; color: white; cursor: pointer; }
-        .button:hover { background-color: #0056b3; }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #73a5ff, #5477f5);
+            animation: gradient 15s ease infinite;
+        }
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        #weather {
+            text-align: center;
+            color: white;
+        }
+        input {
+            padding: 10px;
+            font-size: 16px;
+            margin: 20px 0;
+            border: none;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
-    <h1>Interactive Quiz</h1>
-    <div id="quiz"></div>
-    <div id="result"></div>
+    <div id="weather">
+        <h1>Weather Dashboard</h1>
+        <input type="text" id="city" placeholder="Enter city" />
+        <button onclick="getWeather()">Get Weather</button>
+        <div id="result"></div>
+    </div>
     <script>
-        const questions = [
-            {
-                question: "What is the capital of France?",
-                answers: ["Berlin", "Madrid", "Paris", "Lisbon"],
-                correct: 2
-            },
-            {
-                question: "Which planet is known as the Red Planet?",
-                answers: ["Earth", "Mars", "Jupiter", "Saturn"],
-                correct: 1
-            },
-            {
-                question: "What is the largest ocean on Earth?",
-                answers: ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
-                correct: 3
-            }
-        ];
-
-        let currentQuestionIndex = 0;
-        let score = 0;
-
-        function loadQuestion() {
-            const question = questions[currentQuestionIndex];
-            const quizContainer = document.getElementById('quiz');
-            quizContainer.innerHTML = `<div class='question'>${question.question}</div>`;
-            question.answers.forEach((answer, index) => {
-                quizContainer.innerHTML += `<button class='button' onclick='checkAnswer(${index})'>${answer}</button>`;
-            });
-        }
-
-        function checkAnswer(selectedIndex) {
-            if (selectedIndex === questions[currentQuestionIndex].correct) {
-                score++;
-            }
-            currentQuestionIndex++;
-            if (currentQuestionIndex < questions.length) {
-                loadQuestion();
+        async function getWeather() {
+            const city = document.getElementById('city').value;
+            const apiKey = 'YOUR_API_KEY'; // Replace with your OpenWeatherMap API key
+            const response = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`);
+            const data = await response.json();
+            if(data.cod === 200) {
+                const weatherInfo = `<h2>${data.name}, ${data.sys.country}</h2>
+                                      <p>Temperature: ${data.main.temp}°C</p>
+                                      <p>Humidity: ${data.main.humidity}%</p>
+                                      <p>Wind Speed: ${data.wind.speed} m/s</p>
+                                      <p>Visibility: ${data.visibility / 1000} km</p>
+                                      <p>Pressure: ${data.main.pressure} hPa</p>
+                                      <p>Condition: ${data.weather[0].description}</p>`;
+                document.getElementById('result').innerHTML = weatherInfo;
             } else {
-                showResult();
+                document.getElementById('result').innerHTML = `<p style='color:red;'>${data.message}</p>`;
             }
         }
-
-        function showResult() {
-            const resultContainer = document.getElementById('result');
-            resultContainer.innerHTML = `You scored ${score} out of ${questions.length}`;
-        }
-
-        loadQuestion();
     </script>
 </body>
 </html>
